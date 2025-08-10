@@ -1,0 +1,201 @@
+local a=game:GetService("Players").LocalPlayer
+local b=game:GetService("TweenService")
+local c={}
+
+local d=Instance.new("ScreenGui")
+d.Name="PetSizeWeightChanger"
+d.ResetOnSpawn=false
+d.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+d.Parent=a:WaitForChild("PlayerGui")
+
+local e=Instance.new("Frame")
+e.Size=UDim2.new(0,300,0,250)
+e.Position=UDim2.new(0.5,-150,0.5,-125)
+e.BackgroundColor3=Color3.fromRGB(30,30,30)
+e.BackgroundTransparency=0.25
+e.BorderSizePixel=0
+e.Active=true
+e.Draggable=true
+e.Parent=d
+Instance.new("UICorner",e).CornerRadius=UDim.new(0,16)
+
+local f=Instance.new("ImageLabel")
+f.Size=UDim2.new(1,0,1,0)
+f.BackgroundTransparency=1
+f.Image="rbxassetid://4996891970"
+f.ImageTransparency=0.85
+f.Parent=e
+
+local g=Instance.new("Frame")
+g.Size=UDim2.new(1,0,0,40)
+g.BackgroundColor3=Color3.new(0,0,0)
+g.BorderSizePixel=0
+g.Parent=e
+
+local h=Instance.new("UIGradient")
+h.Color=ColorSequence.new{
+	ColorSequenceKeypoint.new(0,Color3.fromRGB(255,100,100)),
+	ColorSequenceKeypoint.new(1,Color3.fromRGB(255,180,80))
+}
+h.Rotation=45
+h.Parent=g
+
+local i=Instance.new("TextLabel")
+i.Size=UDim2.new(1,-40,1,0)
+i.Position=UDim2.new(0,10,0,0)
+i.BackgroundTransparency=1
+i.Font=Enum.Font.GothamBold
+i.TextSize=20
+i.TextColor3=Color3.new(1,1,1)
+i.Text="PET WEIGHT CHANGER"
+i.TextXAlignment=Enum.TextXAlignment.Left
+i.Parent=g
+
+local j=Instance.new("TextButton")
+j.Size=UDim2.new(0,32,0,32)
+j.Position=UDim2.new(1,-36,0.1,0)
+j.BackgroundTransparency=1
+j.Text="x"
+j.Font=Enum.Font.GothamBold
+j.TextSize=20
+j.TextColor3=Color3.new(1,1,1)
+j.Parent=g
+j.MouseButton1Click:Connect(function()d:Destroy()end)
+
+local k=Instance.new("TextLabel")
+k.Size=UDim2.new(1,-20,0,30)
+k.Position=UDim2.new(0,10,0,50)
+k.BackgroundTransparency=1
+k.Font=Enum.Font.Gotham
+k.TextSize=16
+k.TextColor3=Color3.fromRGB(220,220,220)
+k.Text="No pet equipped"
+k.TextXAlignment=Enum.TextXAlignment.Center
+k.Parent=e
+
+local l=Instance.new("TextBox")
+l.Size=UDim2.new(0.8,0,0,36)
+l.Position=UDim2.new(0.1,0,0,90)
+l.PlaceholderText="Weight (1 - 1000)"
+l.Font=Enum.Font.Gotham
+l.TextSize=16
+l.TextColor3=Color3.new(1,1,1)
+l.BackgroundColor3=Color3.fromRGB(40,40,40)
+Instance.new("UICorner",l).CornerRadius=UDim.new(0,8)
+l.Parent=e
+
+local function m(n,o,p)
+	local q=Instance.new("TextButton")
+	q.Size=UDim2.new(0.8,0,0,36)
+	q.Position=o
+	q.BackgroundColor3=p
+	q.Font=Enum.Font.GothamBold
+	q.TextSize=16
+	q.TextColor3=Color3.new(1,1,1)
+	q.Text=n
+	Instance.new("UICorner",q).CornerRadius=UDim.new(0,8)
+	q.Parent=e
+	q.MouseEnter:Connect(function()
+		b:Create(q,TweenInfo.new(0.2),{BackgroundColor3=p:lerp(Color3.new(1,1,1),0.2)}):Play()
+	end)
+	q.MouseLeave:Connect(function()
+		b:Create(q,TweenInfo.new(0.2),{BackgroundColor3=p}):Play()
+	end)
+	return q
+end
+
+local r=m("Apply Pet Weight",UDim2.new(0.1,0,0,140),Color3.fromRGB(90,170,90))
+local s=m("Reset Weight",UDim2.new(0.1,0,0,190),Color3.fromRGB(200,80,80))
+
+local function t()
+	local u=a.Character or a.CharacterAdded:Wait()
+	for _,v in pairs(u:GetChildren()) do
+		if v:IsA("Tool") then return v end
+	end
+	return nil
+end
+
+local function w(x,y)
+	if x:IsA("Model") then
+		x:ScaleTo(y)
+	elseif x:IsA("Tool") then
+		for _,z in ipairs(x:GetChildren()) do
+			if z:IsA("Model") then
+				z:ScaleTo(y)
+			elseif z:IsA("BasePart") then
+				local A=z:FindFirstChildOfClass("SpecialMesh")
+				if A then
+					A.Scale=Vector3.new(y,y,y)
+				else
+					z.Size=Vector3.new(y,y,y)
+				end
+			end
+		end
+	end
+end
+
+local function B(C,D)
+	if C.Name:find("%[%d+%.?%d* KG%]") then
+		C.Name=C.Name:gsub("%[%d+%.?%d* KG%]",string.format("[%.2f KG]",D))
+	else
+		C.Name=C.Name..string.format(" [%.2f KG]",D)
+	end
+end
+
+local function E(F)
+	return (F:gsub("%s*%[%d+%.?%d* KG%]",""))
+end
+
+local function F(G)
+	if not c[G] then
+		local H=1
+		for _,I in ipairs(G:GetChildren()) do
+			if I:IsA("BasePart") then
+				local J=I:FindFirstChildOfClass("SpecialMesh")
+				if J then H=J.Scale.X else H=I.Size.X end
+				break
+			end
+		end
+		local K=tonumber(G.Name:match("%[(%d+%.?%d*) KG%]")) or H
+		c[G]={scale=H,weight=K,name=E(G.Name)}
+	end
+end
+
+local function L()
+	local M=t()
+	if M then
+		F(M)
+		k.Text=M.Name
+	else
+		k.Text="No pet equipped"
+	end
+end
+
+r.MouseButton1Click:Connect(function()
+	local N=tonumber(l.Text)
+	if not N or N<1 or N>1000 then return end
+	local O=t()
+	if O then
+		F(O)
+		w(O,N)
+		B(O,N)
+		L()
+	end
+end)
+
+s.MouseButton1Click:Connect(function()
+	local P=t()
+	if P and c[P] then
+		local Q=c[P]
+		w(P,Q.scale)
+		P.Name=Q.name
+		L()
+	end
+end)
+
+task.spawn(function()
+	while true do
+		task.wait(0.3)
+		L()
+	end
+end)
